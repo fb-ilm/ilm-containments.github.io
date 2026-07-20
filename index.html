@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tutorial - Contenciones de Calidad</title>
+    <style>
+        /* --- ESTILOS APPLE (iOS / macOS) --- */
+        :root {
+            --apple-blue: #007AFF;
+            --apple-blue-active: #005ecb;
+            --bg-color: #F2F2F7;
+            --surface: #FFFFFF;
+            --text-main: #1C1C1E;
+            --text-secondary: #8E8E93;
+            --input-bg: #7676801F;
+            --border-color: rgba(60, 60, 67, 0.1);
+            --shadow-soft: 0 8px 30px rgba(0,0,0,0.04);
+            --radius-container: 20px;
+            --radius-element: 12px;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            background-color: var(--surface);
+            box-shadow: var(--shadow-soft);
+            border-radius: var(--radius-container);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            margin: 20px;
+            min-height: 85vh;
+        }
+
+        /* Gestión de vistas */
+        .view {
+            display: none;
+            padding: 36px 28px;
+            flex-direction: column;
+            height: 100%;
+            box-sizing: border-box;
+            animation: fadeScale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .view.active { 
+            display: flex; 
+        }
+
+        @keyframes fadeScale {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Imagen Superior de Bienvenida */
+        .header-logo {
+            width: 100%;
+            max-width: 140px;
+            height: auto;
+            border-radius: var(--radius-element);
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            object-fit: cover;
+        }
+
+        h2 { 
+            font-weight: 700; 
+            letter-spacing: -0.5px;
+            margin-top: 0; 
+            margin-bottom: 8px; 
+            font-size: 24px; 
+        }
+        
+        p { 
+            color: var(--text-secondary); 
+            line-height: 1.4; 
+            font-size: 15px; 
+            margin-bottom: 28px; 
+        }
+
+        /* Formularios Estilo iOS */
+        .form-group { margin-bottom: 20px; }
+        label { 
+            display: block; 
+            font-size: 13px; 
+            font-weight: 500; 
+            margin-bottom: 8px; 
+            color: var(--text-secondary); 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        input[type="text"], input[type="email"] {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 17px;
+            background-color: var(--input-bg);
+            border: none;
+            border-radius: var(--radius-element);
+            box-sizing: border-box;
+            font-family: inherit;
+            color: var(--text-main);
+            transition: background-color 0.2s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            background-color: rgba(0, 122, 255, 0.1);
+            color: var(--apple-blue);
+        }
+
+        /* Botones */
+        .btn-group { 
+            display: flex; 
+            gap: 12px; 
+            margin-top: auto; 
+            padding-top: 24px; 
+        }
+        
+        button {
+            padding: 14px 16px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: var(--radius-element);
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            flex: 1;
+            transition: transform 0.1s ease, opacity 0.2s ease;
+            letter-spacing: -0.3px;
+        }
+        
+        button:active { transform: scale(0.96); opacity: 0.8; }
+        
+        .btn-primary { 
+            background-color: var(--apple-blue); 
+            color: white; 
+        }
+        
+        .btn-primary:disabled { 
+            background-color: var(--text-secondary); 
+            opacity: 0.5; 
+            cursor: not-allowed; 
+            transform: none; 
+        }
+        
+        .btn-secondary { 
+            background-color: var(--input-bg); 
+            color: var(--apple-blue); 
+        }
+
+        /* Tutorial */
+        .step-counter { 
+            display: inline-block;
+            font-size: 13px; 
+            font-weight: 600; 
+            color: var(--text-secondary); 
+            margin-bottom: 12px; 
+            align-self: flex-start;
+        }
+        
+        .image-placeholder {
+            width: 100%;
+            aspect-ratio: 9 / 16;
+            background-color: var(--input-bg);
+            border-radius: var(--radius-element);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin: 16px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        .image-placeholder img { width: 100%; height: 100%; object-fit: cover; display: none; }
+
+        /* Firma */
+        .canvas-container {
+            border-radius: var(--radius-element);
+            background-color: var(--input-bg);
+            margin-bottom: 12px;
+            touch-action: none; 
+            overflow: hidden;
+        }
+        canvas { width: 100%; height: 200px; display: block; }
+        
+        /* Modales/Popups Apple Style */
+        .overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: none; justify-content: center; align-items: center; z-index: 10;
+            border-radius: var(--radius-container);
+        }
+        .overlay.active { display: flex; animation: fadeScale 0.3s ease; }
+        
+        .message-box {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 24px; 
+            border-radius: 18px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center; 
+            max-width: 75%;
+        }
+        
+        .error-text { color: #FF3B30; font-weight: 600; margin-bottom: 16px; font-size: 16px; }
+
+        /* Estilo de la vista final de Microsoft integrado suavemente */
+        .view-final-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainContainer">
+        
+        <!-- Pantalla de Carga/Bloqueo -->
+        <div class="overlay" id="loadingOverlay">
+            <div class="message-box">
+                <p id="loadingMsg" style="margin: 0; font-weight: 600; color: var(--text-main);">Cargando...</p>
+            </div>
+        </div>
+
+        <!-- Pop-up de Error/Ya completado -->
+        <div class="overlay" id="errorOverlay">
+            <div class="message-box">
+                <p class="error-text" id="errorMsg">Este correo ya completó el tutorial.</p>
+                <button class="btn-primary" onclick="closeError()" style="width: 100%; font-size: 15px;">Aceptar</button>
+            </div>
+        </div>
+
+        <!-- 1. VISTA DE INICIO (Registro) -->
+        <div id="view-login" class="view active">
+            <!-- Imagen personalizada / Logo -->
+            <img src="https://raw.githubusercontent.com/fb-ilm/hdms.github.io/refs/heads/main/src/logo/logohdms.png" alt="Logo corporativo" class="header-logo" id="mainLogo">
+            
+            <h2>Bienvenido</h2>
+            <p>Ingresa tus datos para iniciar el tutorial interactivo.</p>
+            
+            <div style="flex: 1;">
+                <div class="form-group">
+                    <label for="userName">Nombre completo</label>
+                    <input type="text" id="userName" placeholder="Ej. Juan Pérez" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="userEmail">Correo electrónico</label>
+                    <input type="email" id="userEmail" placeholder="Ej. juan@ejemplo.com" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-primary" onclick="startTutorial()">Continuar</button>
+            </div>
+        </div>
+
+        <!-- 2. VISTA DE TUTORIAL (Pasos) -->
+        <div id="view-tutorial" class="view">
+            <div class="step-counter" id="stepCounter">Paso 1 de 15</div>
+            <h3 id="stepText" style="margin-top:0; margin-bottom: 0; font-size:20px; font-weight: 600; letter-spacing: -0.4px;">Texto del paso</h3>
+            
+            <div class="image-placeholder">
+                <span id="imgPlaceholderText">Imagen 9:16 (Paso 1)</span>
+                <!-- Reemplazar el src vacío con las imágenes correspondientes a cada paso en el futuro si se hace dinámico -->
+                <img id="stepImage" src="" alt="Paso del tutorial">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-secondary" id="btnBack" onclick="prevStep()">Atrás</button>
+                <button class="btn-primary" id="btnNext" onclick="nextStep()">Siguiente</button>
+            </div>
+        </div>
+
+        <!-- 3. VISTA DE CONFIRMACIÓN (¿Quedó claro?) -->
+        <div id="view-confirm" class="view">
+            <h2>¡Completado!</h2>
+            <p>Has finalizado los pasos. ¿La información e instrucciones te han quedado claras?</p>
+            <div class="btn-group" style="flex-direction: column; gap: 12px; margin-top: auto;">
+                <button class="btn-primary" onclick="proceedToSign()">Sí, está claro</button>
+                <button class="btn-secondary" onclick="restartTutorial()" style="color: var(--text-main);">No, volver a ver</button>
+            </div>
+        </div>
+
+        <!-- 4. VISTA DE FIRMA -->
+        <div id="view-signature" class="view">
+            <h2>Confirmación</h2>
+            <p style="margin-bottom: 12px;">Firma en el recuadro inferior para confirmar que has entendido el proceso.</p>
+            
+            <div class="canvas-container">
+                <canvas id="signatureCanvas"></canvas>
+            </div>
+            
+            <div style="text-align: right; margin-bottom: 16px;">
+                <button class="btn-secondary" style="padding: 4px 12px; font-size: 14px; flex:none; background: transparent; color: var(--apple-blue);" onclick="clearCanvas()">
+                    Borrar firma
+                </button>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn-secondary" onclick="goBackToConfirm()" style="color: var(--text-main);">Atrás</button>
+                <button class="btn-primary" onclick="submitForm()">Enviar</button>
+            </div>
+        </div>
+
+        <!-- 5. VISTA FINAL (Código Microsoft) -->
+        <div id="view-final" class="view" style="padding: 0;">
+            <div class="view-final-wrapper">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:transparent;padding:0;">
+                    <tr>
+                        <td align="center">
+                            <table role="presentation" width="100%" max-width="600" cellspacing="0" cellpadding="0" style="background:#ffffff;border:none;border-radius:0;overflow:hidden; max-width:600px; height: 100vh;">
+                                <!-- Header -->
+                                <tr>
+                                    <td style="background:#0078D4;padding:40px 24px;text-align:center;">
+                                        <h1 style="margin:0;color:#ffffff;font-size:28px;font-weight:600; font-family: 'Segoe UI', Arial, sans-serif;">Contenciones de calidad</h1>
+                                        <p style="margin:8px 0 0 0;color:#ffffff;font-size:16px; opacity: 0.9; font-family: 'Segoe UI', Arial, sans-serif;">Acceso a la aplicación</p>
+                                    </td>
+                                </tr>
+                                <!-- Body -->
+                                <tr>
+                                    <td style="padding:40px 24px;text-align:center;">
+                                        <p style="margin:0 0 24px 0;font-size:18px;color:#201f1e; font-weight: 600; font-family: 'Segoe UI', Arial, sans-serif;">Escanea el QR con tu dispositivo móvil</p>
+                                        <!-- QR -->
+                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://apps.powerapps.com/play/e/234f8e7d-53d3-ebf0-87fb-c37e8205ff1e/a/31537e47-00fb-4f8b-9fa3-e0e19782519f?tenantId=d28caf79-1762-4439-b64b-7842ea5985b7%26hint=876b4eb9-8159-42da-ae3d-6f2b028eb942%26sourcetime=1784562609350"
+                                             width="220" height="220" alt="QR Code"
+                                             style="display:block;margin:0 auto;border:1px solid #edebe9;padding:16px;background:#ffffff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                                        <p style="margin:32px 0 20px;font-size:15px;color:#605e5c; font-family: 'Segoe UI', Arial, sans-serif;">También puedes dar clic en el botón de abajo.</p>
+                                        <!-- Button -->
+                                        <a href="https://apps.powerapps.com/play/e/234f8e7d-53d3-ebf0-87fb-c37e8205ff1e/a/31537e47-00fb-4f8b-9fa3-e0e19782519f?tenantId=d28caf79-1762-4439-b64b-7842ea5985b7&hint=876b4eb9-8159-42da-ae3d-6f2b028eb942&sourcetime=1784562609350"
+                                           style="display:inline-block;background:#0078D4;color:#ffffff;text-decoration:none;font-size:16px;font-weight:600;padding:16px 36px;border-radius:8px; font-family: 'Segoe UI', Arial, sans-serif;">
+                                            Abrir página
+                                        </a>
+                                    </td>
+                                </tr>
+                                <!-- Footer -->
+                                <tr>
+                                    <td style="padding:24px;background:#faf9f8;text-align:center;border-top:1px solid #edebe9; vertical-align: bottom;">
+                                        <p style="margin:0;font-size:13px;color:#605e5c; font-family: 'Segoe UI', Arial, sans-serif;">Si el botón no funciona, pueder escanear el QR y copiar el URL en tu navegador.</p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- --- LÓGICA JAVASCRIPT --- -->
+    <script>
+        // 1. REEMPLAZA ESTO CON LA URL QUE TE DIO APPS SCRIPT
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxeqjm-sJZCepj0pWaMSKUPtcl4Are0zO9F2G7bnIWUC3KsP_CT4rEkZYToluu733s5gg/exec"; 
+
+        const stepsData = [
+            "Busca en tu bandeja el correo 'App - Contenciones de calidad'",
+            "Da clic en el botón 'Abrir navegador' o escanea el QR",
+            "Se mostrará la siguiente pantalla, selecciona 'Continuar en el explorador'",
+            "Si no tienes tu sesión abierta, te pedirá ingresar",
+            "El sistema automáticamente detectará tus datos y te mostrará las contenciones activas en la planta.",
+            "Selecciona la contención que vayas a llenar.",
+            "Se cargará el formulario a llenar.",
+            "Para revisar las cantidades revisadas, en la pantalla principal hay un botón llamado 'Cantidades'.",
+            "Al dar clic se desplegará el detalle con base en cada contención.",
+            "Para guardar la página como Favoritos, da clic en el icono mostrado en la imagen.",
+            "Luego, da clic en el icono de 'tres puntos'",
+            "Por último, da clic en 'Agregar a Favoritos'",
+            "Cuando quieras volver abrir la página, da clic en nueva pestaña y luego en el icono de 'tres puntos'",
+            "Luego, da clic en 'Marcadores'",
+            "Posteriormente en Favoritos y seleccionas la página"
+        ];
+
+        let currentStep = 0;
+        let userData = { nombre: "", correo: "" };
+        let repeatCount = 0;
+        let signatureStrokes = [];
+
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            
+            if(viewId === 'view-final') {
+                const container = document.getElementById('mainContainer');
+                container.style.maxWidth = '100%';
+                container.style.margin = '0';
+                container.style.borderRadius = '0';
+                container.style.boxShadow = 'none';
+            }
+        }
+
+        function showLoading(msg) {
+            document.getElementById('loadingMsg').innerText = msg;
+            document.getElementById('loadingOverlay').classList.add('active');
+        }
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('active');
+        }
+        function showError(msg) {
+            document.getElementById('errorMsg').innerText = msg;
+            document.getElementById('errorOverlay').classList.add('active');
+        }
+        function closeError() {
+            document.getElementById('errorOverlay').classList.remove('active');
+        }
+
+        // CONEXIÓN REAL: Validación de correo
+        async function startTutorial() {
+            const name = document.getElementById('userName').value.trim();
+            const email = document.getElementById('userEmail').value.trim().toLowerCase();
+
+            if (!name || !email) {
+                alert("Por favor ingresa tu nombre y correo.");
+                return;
+            }
+
+            userData.nombre = name;
+            userData.correo = email;
+
+            showLoading("Verificando registro...");
+
+            try {
+                const response = await fetch(`${APPS_SCRIPT_URL}?action=checkEmail&email=${encodeURIComponent(email)}`);
+                const data = await response.json();
+                
+                if (data.exists) {
+                    hideLoading();
+                    showError("Este correo ya completó el tutorial.");
+                    return;
+                }
+                
+                hideLoading();
+                currentStep = 0;
+                updateTutorialUI();
+                showView('view-tutorial');
+            } catch (error) {
+                hideLoading();
+                alert("Hubo un error de conexión al verificar el correo.");
+                console.error(error);
+            }
+        }
+
+        function updateTutorialUI() {
+            document.getElementById('stepCounter').innerText = `Paso ${currentStep + 1} de ${stepsData.length}`;
+            document.getElementById('stepText').innerText = stepsData[currentStep];
+            document.getElementById('imgPlaceholderText').innerText = `Imagen 9:16 (Paso ${currentStep + 1})`;
+            
+            document.getElementById('btnBack').disabled = (currentStep === 0);
+            
+            if (currentStep === stepsData.length - 1) {
+                document.getElementById('btnNext').innerText = "Finalizar";
+            } else {
+                document.getElementById('btnNext').innerText = "Siguiente";
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < stepsData.length - 1) {
+                currentStep++;
+                updateTutorialUI();
+            } else {
+                showView('view-confirm');
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                updateTutorialUI();
+            }
+        }
+
+        function restartTutorial() {
+            repeatCount++;
+            currentStep = 0;
+            updateTutorialUI();
+            showView('view-tutorial');
+        }
+
+        function proceedToSign() {
+            showView('view-signature');
+            setTimeout(resizeCanvas, 50);
+        }
+
+        function goBackToConfirm() {
+            showView('view-confirm');
+        }
+
+        // LÓGICA DEL CANVAS
+        const canvas = document.getElementById('signatureCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let currentStroke = [];
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth; 
+            canvas.height = 200;
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.strokeStyle = "#1C1C1E";
+        }
+
+        window.addEventListener('resize', () => { 
+            if(document.getElementById('view-signature').classList.contains('active')) resizeCanvas(); 
+        });
+
+        function getCoordinates(e) {
+            const rect = canvas.getBoundingClientRect();
+            if(e.touches && e.touches.length > 0) {
+                return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+            }
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const pos = getCoordinates(e);
+            currentStroke = [{x: Math.round(pos.x), y: Math.round(pos.y)}];
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            e.preventDefault();
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const pos = getCoordinates(e);
+            currentStroke.push({x: Math.round(pos.x), y: Math.round(pos.y)});
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            e.preventDefault();
+        }
+
+        function stopDrawing() {
+            if (isDrawing) {
+                signatureStrokes.push(currentStroke);
+                isDrawing = false;
+            }
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            signatureStrokes = [];
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+        canvas.addEventListener('touchstart', startDrawing, {passive: false});
+        canvas.addEventListener('touchmove', draw, {passive: false});
+        canvas.addEventListener('touchend', stopDrawing);
+
+        function generateHash(str) {
+            let hash = 0;
+            for (let i = 0, len = str.length; i < len; i++) {
+                let chr = str.charCodeAt(i);
+                hash = (hash << 5) - hash + chr;
+                hash |= 0;
+            }
+            return Math.abs(hash).toString(16);
+        }
+
+        // CONEXIÓN REAL: Envío de datos al Google Sheet
+        async function submitForm() {
+            if (signatureStrokes.length === 0) {
+                alert("Por favor, ingresa tu firma para confirmar.");
+                return;
+            }
+
+            showLoading("Guardando tu información...");
+
+            const payload = {
+                action: 'saveData',
+                fecha: new Date().toISOString(),
+                correo: userData.correo,
+                nombre: userData.nombre,
+                repeticiones: repeatCount,
+                firmaJson: JSON.stringify(signatureStrokes),
+                dispositivo: navigator.userAgent,
+                hashUnico: generateHash(userData.correo + new Date().getTime())
+            };
+
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, 
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    hideLoading();
+                    showView('view-final');
+                } else {
+                    throw new Error(result.error || "Error al procesar en el servidor");
+                }
+            } catch (error) {
+                hideLoading();
+                alert("Error al guardar la información. Asegúrate de haber publicado la web app correctamente.");
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>
