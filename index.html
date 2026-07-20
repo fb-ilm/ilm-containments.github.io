@@ -464,10 +464,22 @@
         function updateTutorialUI() {
             document.getElementById('stepCounter').innerText = `Paso ${currentStep + 1} de ${stepsData.length}`;
             document.getElementById('stepText').innerText = stepsData[currentStep];
-            document.getElementById('imgPlaceholderText').innerText = `Imagen 9:16 (Paso ${currentStep + 1})`;
             
+            // --- LÓGICA DE LAS IMÁGENES 9:16 ---
+            const stepImg = document.getElementById('stepImage');
+            const imgPlaceholderText = document.getElementById('imgPlaceholderText');
+            
+            // Asignamos la ruta de la imagen correspondiente (ej. img/paso1.png, img/paso2.png...)
+            const imagePath = `imgs/paso${currentStep + 1}.png`; 
+            
+            stepImg.src = imagePath;
+            stepImg.style.display = "block";       // Muestra la etiqueta img
+            imgPlaceholderText.style.display = "none"; // Oculta el texto de marcador
+            
+            // Logica para deshabilitar botón regresar en paso 1
             document.getElementById('btnBack').disabled = (currentStep === 0);
             
+            // Cambiar texto de botón Siguiente en el último paso
             if (currentStep === stepsData.length - 1) {
                 document.getElementById('btnNext').innerText = "Finalizar";
             } else {
